@@ -17,6 +17,7 @@
 
   var currentKey = "";
   var allBookings = [];
+  var shopBarbers = []; // every barber the shop has, so the filter lists them even with no bookings
   var view = { range: "upcoming" };
 
   var savedKey = null;
@@ -58,6 +59,16 @@
   searchInput.addEventListener("input", render);
   barberSelect.addEventListener("change", render);
 
+  // The barber list is public (same data the booking page uses).
+  fetch("/api/catalog")
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      shopBarbers = (d.barbers || []).map(function (b) { return b.name; });
+      fillBarbers();
+      if (currentKey) render();
+    })
+    .catch(function () { /* fall back to barbers found in bookings */ });
+
   if (savedKey) load(savedKey);
 
   function load(key) {
@@ -91,12 +102,17 @@
 
   function fillBarbers() {
     var selected = barberSelect.value;
-    var names = [];
-    allBookings.forEach(function (b) { if (b.barber && names.indexOf(b.barber) === -1) names.push(b.barber); });
-    names.sort();
+    var names = knownBarbers();
     barberSelect.innerHTML = '<option value="">All barbers</option>' +
       names.map(function (n) { return '<option value="' + escapeHTML(n) + '">' + escapeHTML(n) + "</option>"; }).join("");
     if (names.indexOf(selected) !== -1) barberSelect.value = selected;
+  }
+
+  // All shop barbers plus any name found on a booking (e.g. a barber who has since left).
+  function knownBarbers() {
+    var names = shopBarbers.slice();
+    allBookings.forEach(function (b) { if (b.barber && names.indexOf(b.barber) === -1) names.push(b.barber); });
+    return names.sort();
   }
 
   // ---- dates (shop time, Africa/Johannesburg) ----
@@ -218,10 +234,12 @@
       '<div class="admin-total">' + escapeHTML(label) + (isFiltered ? " (filtered)" : "") + ": <strong>" +
       n + (n === 1 ? " booking" : " bookings") + "</strong>, <strong>" + money(total) + "</strong> " + word + "</div>";
 
-    var names = Object.keys(perBarber).sort();
-    if (names.length > 1) {
+    var names = knownBarbers();
+    Object.keys(perBarber).forEach(function (n) { if (names.indexOf(n) === -1) names.push(n); });
+    // Everyone is listed (zero included) so you can see who is free in this range.
+    if (!barberSelect.value && names.length > 1) {
       html += '<div class="admin-by-barber">' + names.map(function (name) {
-        var p = perBarber[name];
+        var p = perBarber[name] || { count: 0, sum: 0 };
         return "<span>" + escapeHTML(name) + ": " + p.count + " · " + money(p.sum) + "</span>";
       }).join("") + "</div>";
     }
