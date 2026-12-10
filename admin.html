@@ -30,7 +30,26 @@
   .admin-filters input, .admin-filters select { padding:10px 12px; border-radius:8px; border:1px solid var(--line); background:rgba(245,240,230,0.06); color:var(--white); font:inherit; font-size:0.9rem; color-scheme:dark; }
   .admin-search-row { display:flex; gap:12px; flex-wrap:wrap; }
   .admin-search-row input { flex:1 1 260px; }
-  .admin-filters select option { color:#1a1a1a; }
+  .admin-filters select { appearance:none; -webkit-appearance:none; cursor:pointer; padding-right:38px; min-width:190px;
+    background-color:var(--charcoal-card);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%23e3c568' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 14px center; }
+  .admin-filters select option { background:var(--charcoal-card); color:var(--cream); }
+  .admin-filters select option:checked { background:var(--gold-light); color:#1a1a1a; }
+  /* Fully themed dropdown list (Chrome/Edge 135+). Other browsers keep the native list. */
+  @supports (appearance: base-select) {
+    .admin-filters select, .admin-filters select::picker(select) { appearance: base-select; }
+    .admin-filters select { display:inline-flex; align-items:center; justify-content:space-between; gap:14px; background-image:none; padding-right:14px; }
+    .admin-filters select::picker-icon { color:var(--gold-light); transition:rotate .15s ease; }
+    .admin-filters select:open::picker-icon { rotate:180deg; }
+    .admin-filters select::picker(select) { background:var(--charcoal-card); border:1px solid var(--gold-light); border-radius:10px; padding:6px; margin-top:6px; box-shadow:0 12px 32px rgba(0,0,0,0.5); }
+    .admin-filters select option { padding:10px 14px; border-radius:6px; background:transparent; color:var(--cream); cursor:pointer; }
+    .admin-filters select option:hover, .admin-filters select option:focus-visible { background:rgba(227,197,104,0.22); color:var(--gold-light); outline:none; }
+    .admin-filters select option:checked { background:var(--gold-light); color:#1a1a1a; font-weight:600; }
+    .admin-filters select option::checkmark { display:none; }
+  }
+  .admin-filters input:focus, .admin-filters select:focus { outline:none; border-color:var(--gold-light); box-shadow:0 0 0 3px rgba(227,197,104,0.18); }
+  .admin-filters input::placeholder { color:rgba(245,240,230,0.45); }
   .admin-summary { margin-bottom:20px; color:var(--cream); }
   .admin-summary .admin-total { font-size:1.15rem; }
   .admin-summary .admin-total strong { color:var(--gold-light); }
