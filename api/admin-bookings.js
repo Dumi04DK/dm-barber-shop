@@ -1,5 +1,5 @@
 const { SERVICES, BARBERS } = require("../lib/data");
-const { listAllBookings, deleteBooking } = require("../lib/store");
+const { listAllBookings, deleteBooking, deleteEverything } = require("../lib/store");
 
 module.exports = async (req, res) => {
   const adminKey = process.env.ADMIN_KEY;
@@ -11,6 +11,20 @@ module.exports = async (req, res) => {
   if (!providedKey || providedKey !== adminKey) {
     return res.status(401).json({ error: "Invalid or missing admin key." });
   }
+
+  // TEMP-CLEAR-ALL (remove after use)
+  if (req.method === "DELETE" && (req.query || {}).all === "true") {
+    if ((req.query || {}).confirm !== "DELETE-EVERYTHING") {
+      return res.status(400).json({ error: "Missing confirmation." });
+    }
+    try {
+      const removed = await deleteEverything();
+      return res.status(200).json({ success: true, keysRemoved: removed });
+    } catch (e) {
+      return res.status(503).json({ error: e.message });
+    }
+  }
+  // END TEMP-CLEAR-ALL
 
   if (req.method === "DELETE") {
     const id = (req.query || {}).id;
