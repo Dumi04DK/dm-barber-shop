@@ -84,7 +84,7 @@ async function main() {
   console.log("\n=== 3. POST /api/book an IN-HOURS slot — total price has no surcharge ===");
   const book1 = await call(bookFn, {
     method: "POST",
-    body: { serviceId: "skin-fade", barberId: "duma", date: testDate, time: "10:00", name: "Thabo Ndlovu", email: "thabo@example.com", phone: "0821234567" },
+    body: { serviceId: "skin-fade", barberId: "duma", date: testDate, time: "10:00", name: "Thabo Ndlovu", email: "thabo@example.com", phone: "0821234567", consent: true },
   });
   assert(book1.statusCode === 201, "in-hours booking created (201)", book1.statusCode, book1.body);
   assert(book1.body.booking.service.afterHours === false, "not flagged after-hours");
@@ -94,7 +94,7 @@ async function main() {
   console.log("\n=== 4. POST /api/book an AFTER-HOURS slot (07:00) — R50 surcharge applied ===");
   const book2 = await call(bookFn, {
     method: "POST",
-    body: { serviceId: "skin-fade", barberId: "duma", date: testDate, time: "07:00", name: "Early Bird", email: "early@example.com", phone: "0821119999" },
+    body: { serviceId: "skin-fade", barberId: "duma", date: testDate, time: "07:00", name: "Early Bird", email: "early@example.com", phone: "0821119999", consent: true },
   });
   assert(book2.statusCode === 201, "after-hours booking created (201)", book2.statusCode, book2.body);
   assert(book2.body.booking.service.afterHours === true, "flagged after-hours");
@@ -105,7 +105,7 @@ async function main() {
   console.log("\n=== 5. POST /api/book SAME slot, SAME barber — second customer (must be rejected) ===");
   const book3 = await call(bookFn, {
     method: "POST",
-    body: { serviceId: "skin-fade", barberId: "duma", date: testDate, time: "10:00", name: "Sipho Dlamini", email: "sipho@example.com", phone: "0837654321" },
+    body: { serviceId: "skin-fade", barberId: "duma", date: testDate, time: "10:00", name: "Sipho Dlamini", email: "sipho@example.com", phone: "0837654321", consent: true },
   });
   assert(book3.statusCode === 409, "double-booking rejected (409)", book3.statusCode, book3.body);
   console.log("OK — rejected as expected: \"" + book3.body.error + "\"");
@@ -137,10 +137,18 @@ async function main() {
   console.log("\n=== 10. Invalid booking (bad email) is rejected (400) ===");
   const badBook = await call(bookFn, {
     method: "POST",
-    body: { serviceId: "skin-fade", barberId: "naledi", date: testDate, time: "11:00", name: "X", email: "not-an-email", phone: "123456789" },
+    body: { serviceId: "skin-fade", barberId: "naledi", date: testDate, time: "11:00", name: "X", email: "not-an-email", phone: "123456789", consent: true },
   });
   assert(badBook.statusCode === 400, "bad email rejected (400)", badBook.statusCode);
   console.log("OK — validation rejected bad input");
+
+  console.log("\n=== 10b. Booking without POPIA consent is rejected (400) ===");
+  const noConsent = await call(bookFn, {
+    method: "POST",
+    body: { serviceId: "skin-fade", barberId: "naledi", date: testDate, time: "11:00", name: "No Consent", email: "noconsent@example.com", phone: "0821230001" },
+  });
+  assert(noConsent.statusCode === 400, "booking without consent rejected (400)", noConsent.statusCode);
+  console.log("OK — consent is required");
 
   console.log("\n=== 11. Loyalty reward — 5th booking for the same email gets 15% off ===");
   const loyalEmail = "loyal.customer@example.com";
@@ -149,7 +157,7 @@ async function main() {
     const time = ["12:00", "13:00", "14:00", "15:00", "16:00"][visit - 1];
     const r = await call(bookFn, {
       method: "POST",
-      body: { serviceId: "classic-cut", barberId: "karabo", date: testDate, time, name: "Loyal Customer", email: loyalEmail, phone: "0821230000" },
+      body: { serviceId: "classic-cut", barberId: "karabo", date: testDate, time, name: "Loyal Customer", email: loyalEmail, phone: "0821230000", consent: true },
     });
     assert(r.statusCode === 201, "visit " + visit + " booked (201)", r.statusCode, r.body);
     assert(r.body.booking.visitNumber === visit, "visit number is " + visit, r.body.booking.visitNumber);

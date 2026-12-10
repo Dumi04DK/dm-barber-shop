@@ -11,7 +11,7 @@ module.exports = async (req, res) => {
   }
 
   const body = typeof req.body === "string" ? safeParse(req.body) : req.body || {};
-  const { serviceId, barberId, date, time, name, email, phone, notes } = body;
+  const { serviceId, barberId, date, time, name, email, phone, notes, consent } = body;
 
   const service = SERVICES.find((s) => s.id === serviceId);
   if (!service) return res.status(400).json({ error: "Please choose a valid service." });
@@ -26,6 +26,8 @@ module.exports = async (req, res) => {
   if (!name || name.trim().length < 2) return res.status(400).json({ error: "Please enter your full name." });
   if (!email || !EMAIL_RE.test(email)) return res.status(400).json({ error: "Please enter a valid email address." });
   if (!phone || phone.replace(/\D/g, "").length < 7) return res.status(400).json({ error: "Please enter a valid phone number." });
+
+  if (consent !== true) return res.status(400).json({ error: "Please agree to the Privacy Policy to book." });
 
   const { closed, reason, times } = candidateTimes(date, service.duration);
   if (closed) return res.status(409).json({ error: reason || "That date isn't available." });
@@ -85,6 +87,7 @@ module.exports = async (req, res) => {
     email: email.trim(),
     phone: phone.trim(),
     notes: (notes || "").trim().slice(0, 500),
+    consentAt: new Date().toISOString(),
     createdAt: new Date().toISOString(),
   };
 

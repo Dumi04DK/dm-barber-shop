@@ -1,7 +1,7 @@
 const { chromium } = require("playwright-core");
 const EXE = "C:\\Users\\Akonisaho\\AppData\\Local\\ms-playwright\\chromium-1234\\chrome-win64\\chrome.exe";
 const BASE = "http://localhost:5501";
-const PAGES = ["/", "/services.html", "/about.html", "/contact.html", "/terms.html", "/404.html", "/admin.html"];
+const PAGES = ["/", "/services.html", "/about.html", "/contact.html", "/terms.html", "/privacy.html", "/404.html", "/admin.html"];
 
 function parseColor(str) {
   const m = str.match(/rgba?\(([^)]+)\)/);

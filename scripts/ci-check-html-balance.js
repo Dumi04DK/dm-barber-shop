@@ -5,7 +5,7 @@ const fs = require("fs");
 const path = require("path");
 
 const ROOT = path.join(__dirname, "..");
-const PAGES = ["index.html", "services.html", "about.html", "contact.html", "terms.html", "404.html", "admin.html"];
+const PAGES = ["index.html", "services.html", "about.html", "contact.html", "terms.html", "privacy.html", "404.html", "admin.html"];
 const TAGS = ["section", "div", "header", "footer", "form", "table"];
 
 let failed = false;
