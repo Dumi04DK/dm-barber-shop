@@ -751,3 +751,8 @@ input, select, textarea { font-family: inherit; font-size: 1rem; }
 .nav-cta .btn-gold { color: var(--charcoal); }
 .modal-banner h3 { color: var(--white); }
 .admin-gate h2 { color: var(--white); }
+
+/* POPIA consent checkbox */
+.consent-label { display: flex; gap: 10px; align-items: flex-start; font-weight: 400 !important; font-size: 0.85rem !important; color: rgba(28,43,57,0.75); letter-spacing: 0 !important; cursor: pointer; }
+.consent-label input { width: auto; margin-top: 3px; flex: none; }
+.consent-label a { color: var(--navy); text-decoration: underline; }

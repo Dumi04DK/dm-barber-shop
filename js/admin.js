@@ -22,6 +22,7 @@
   });
 
   function attachAppHandlers(key) {
+    var key0 = key;
     document.getElementById("admin-refresh").addEventListener("click", function () { load(key); });
     document.getElementById("admin-signout").addEventListener("click", function () {
       try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ }
@@ -29,6 +30,20 @@
       gate.style.display = "block";
       keyInput.value = "";
     });
+    // TEMP-CLEAR-ALL (remove after use)
+    document.getElementById("admin-clear-all").addEventListener("click", function () {
+      var key = window.__adminKey || key0;
+      if (!window.confirm("Permanently delete ALL bookings and loyalty visit counts? This cannot be undone.")) return;
+      if (window.prompt('Type DELETE to confirm.') !== "DELETE") return;
+      fetch("/api/admin-bookings?all=true&confirm=DELETE-EVERYTHING&key=" + encodeURIComponent(key), { method: "DELETE" })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          window.alert(d.success ? "Deleted. Keys removed: " + d.keysRemoved : (d.error || "Failed."));
+          load(key);
+        })
+        .catch(function () { window.alert("Network error."); });
+    });
+    // END TEMP-CLEAR-ALL
     showPast.addEventListener("change", function () { render(window.__bookings || [], key); });
   }
   attachAppHandlers(savedKey || "");
@@ -53,6 +68,7 @@
         gate.style.display = "none";
         app.style.display = "block";
         window.__bookings = res.data.bookings;
+        window.__adminKey = key; // TEMP-CLEAR-ALL
         render(res.data.bookings, key);
       })
       .catch(function () {

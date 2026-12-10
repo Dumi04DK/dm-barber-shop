@@ -253,6 +253,8 @@
     if (!name || name.length < 2) errors.push("Please enter your full name.");
     if (!/^\S+@\S+\.\S+$/.test(email)) errors.push("Please enter a valid email address.");
     if (phone.replace(/\D/g, "").length < 7) errors.push("Please enter a valid phone number.");
+    var consentBox = form.querySelector("#customer-consent");
+    if (!consentBox || !consentBox.checked) errors.push("Please agree to the Privacy Policy to continue.");
 
     if (errors.length) {
       showAlert(formAlert, errors[0]);
@@ -274,6 +276,7 @@
         email: email,
         phone: phone,
         notes: notes,
+        consent: true,
       }),
     })
       .then(function (r) { return r.json().then(function (data) { return { ok: r.ok, data: data }; }); })
